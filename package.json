@@ -1,0 +1,12 @@
+{
+  "name": "trust-gap-quiz",
+  "version": "1.0.0",
+  "description": "Interactive AI Trust Gap Quiz",
+  "dependencies": {
+    "node-fetch": "^2.6.7"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"No tests specified\""
+  }
+}

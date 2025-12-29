@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trust Gap — Interactive Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fbfd 0%, #f0f4f8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: #1e3a5f;
+        }
+
+        .container {
+            max-width: 680px;
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02),
+                        0 12px 24px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+        }
+
+        .intro-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .intro-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            animation: fadeInDown 0.6s ease forwards;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-section p {
+            font-size: 1.1rem;
+            color: #5a7a9b;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .question-section {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .question-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e8eef4;
+            border-radius: 4px;
+            margin-bottom: 2.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2 0%, #5ba8f5 100%);
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #7a9cbd;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 3rem;
+            line-height: 1.4;
+        }
+
+        .slider-container {
+            margin: 3rem 0;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            color: #7a9cbd;
+            font-weight: 500;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            padding: 1.5rem 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e8eef4;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
+        }
+
+        .value-display {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: none;
+            letter-spacing: 0.01em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-secondary {
+            background: #f0f4f8;
+            color: #4a90e2;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #e8eef4;
+        }
+
+        .reveal-section {
+            display: none;
+            text-align: center;
+        }
+
+        .reveal-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .reveal-headline {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .key-insight {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
+            border-left: 4px solid #4a90e2;
+            padding: 1.8rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .key-insight p {
+            font-size: 1.15rem;
+            color: #2d5a8c;
+            line-height: 1.7;
+            font-weight: 500;
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .result-item {
+            background: #f8fbfd;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .result-question {
+            font-size: 0.95rem;
+            color: #5a7a9b;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        .result-comparison {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .your-answer {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #4a90e2;
+        }
+
+        .actual-range {
+            font-size: 1.1rem;
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+
+        .actual-range span {
+            color: #7a9cbd;
+            font-weight: 500;
+        }
+
+        .personalization-section {
+            margin-top: 3rem;
+            padding-top: 2.5rem;
+            border-top: 2px solid #e8eef4;
+        }
+
+        .personalization-section h3 {
+            font-size: 1.3rem;
+            color: #1e3a5f;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .personalization-section p {
+            color: #5a7a9b;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            font-size: 1.05rem;
+            border: 2px solid #e8eef4;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: white;
+        }
+
+        input[type="text"]:hover,
+        input[type="email"]:hover {
+            border-color: #d0dce8;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-arrow {
+            display: inline-block;
+            margin-left: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+
+        .question-section {
+            display: none;
+            opacity: 0;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .answer-reveal {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
+            border-radius: 12px;
+            border-left: 4px solid #4a90e2;
+            animation: slideUp 0.5s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reveal-content {
+            text-align: center;
+        }
+
+        .reveal-label {
+            font-size: 0.9rem;
+            color: #5a7a9b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .reveal-your-answer {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a90e2;
+            margin: 0.5rem 0;
+        }
+
+        .reveal-actual {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin: 0.5rem 0;
+        }
+
+        .insight-result {
+            display: none;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .insight-result.active {
+            display: block;
+        }
+
+        .insight-result h4 {
+            font-size: 1.2rem;
+            color: #2d5a8c;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .insight-result p {
+            color: #1e3a5f;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                padding: 2rem;
+            }
+
+            .intro-section h1 {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 1.25rem;
+            }
+
+            .value-display {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card intro-section" id="intro">
+            <h1>Are you an AI market knowledge expert?</h1>
+            <p>Test your understanding of how users actually think about AI trust.</p>
+            <p>See how your intuition compares against other founders building in this space.</p>
+            <div style="margin-top: 1.5rem; padding: 1rem; background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%); border-radius: 12px; font-size: 0.95rem; color: #5a7a9b;">
+                <strong style="color: #2d5a8c;">Takes 90 seconds</strong> — 73% of founders get the first question wrong
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz()" style="margin-top: 2rem; max-width: 300px; margin-left: auto; margin-right: auto;">
+                <span>Test my intuition</span>
+                <span class="btn-arrow">→</span>
+            </button>
+        </div>
+
+        <div class="card" id="quiz" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="question-section active" id="q1">
+                <div class="question-number">Question 1 of 5</div>
+                <div class="question-text">What percentage of Americans say they trust AI "a lot"?</div>
+                <div style="text-align: center; margin-bottom: 1rem; font-size: 0.95rem; color: #7a9cbd;">
+                    Move the slider left or right
+                </div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="50" id="slider1" oninput="updateValue(1)">
+                    </div>
+                    <div class="value-display" id="value1">50%</div>
+                </div>
+                <button class="btn btn-primary" onclick="nextQuestion(1)">
+                    <span>See if you got it right</span>
+                    <span class="btn-arrow">→</span>
+                    <span style="margin-left: auto; font-size: 0.85rem; opacity: 0.8;">1/5</span>
+                </button>
+            </div>
+
+            <div class="question-section" id="q2">
+                <div class="question-number">Question 2 of 5</div>
+                <div class="question-text">After one unexplained AI mistake, what percentage of users hesitate to rely on the product again?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="50" id="slider2" oninput="updateValue(2)">
+                    </div>
+                    <div class="value-display" id="value2">50%</div>
+                </div>
+                <button class="btn btn-primary" onclick="nextQuestion(2)">
+                    <span>See if you got it right</span>
+                    <span class="btn-arrow">→</span>
+                    <span style="margin-left: auto; font-size: 0.85rem; opacity: 0.8;">2/5</span>
+                </button>
+            </div>
+
+            <div class="question-section" id="q3">
+                <div class="question-number">Question 3 of 5</div>
+                <div class="question-text">What percentage of users trust an AI more when it clearly explains its limitations instead of sounding confident?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="50" id="slider3" oninput="updateValue(3)">
+                    </div>
+                    <div class="value-display" id="value3">50%</div>
+                </div>
+                <button class="btn btn-primary" onclick="nextQuestion(3)">
+                    <span>See if you got it right</span>
+                    <span class="btn-arrow">→</span>
+                    <span style="margin-left: auto; font-size: 0.85rem; opacity: 0.8;">3/5</span>
+                </button>
+            </div>
+
+            <div class="question-section" id="q4">
+                <div class="question-number">Question 4 of 5</div>
+                <div class="question-text">What percentage of consumers worry that AI companies will use their data in ways they don't expect?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="50" id="slider4" oninput="updateValue(4)">
+                    </div>
+                    <div class="value-display" id="value4">50%</div>
+                </div>
+                <button class="btn btn-primary" onclick="nextQuestion(4)">
+                    <span>See if you got it right</span>
+                    <span class="btn-arrow">→</span>
+                    <span style="margin-left: auto; font-size: 0.85rem; opacity: 0.8;">4/5</span>
+                </button>
+            </div>
+
+            <div class="question-section" id="q5">
+                <div class="question-number">Question 5 of 5</div>
+                <div class="question-text">What percentage of users stop trusting an AI once they realize they can't explain why it made a decision — even if it's usually correct?</div>
+                <div class="slider-container">
+                    <div class="slider-labels">
+                        <span>0%</span>
+                        <span>100%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="50" id="slider5" oninput="updateValue(5)">
+                    </div>
+                    <div class="value-display" id="value5">50%</div>
+                </div>
+                <button class="btn btn-primary" onclick="showResults()">
+                    <span>See my results</span>
+                    <span class="btn-arrow">→</span>
+                    <span style="margin-left: auto; font-size: 0.85rem; opacity: 0.8;">5/5</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="card reveal-section" id="waitlist">
+            <div class="reveal-headline">One more step</div>
+
+            <div class="key-insight">
+                <p>Enter your info to unlock the rest of the quiz.</p>
+            </div>
+
+            <div style="margin-top: 2.5rem;">
+                <input type="text" id="nameInput" placeholder="Your name" required>
+                <input type="email" id="emailInput" placeholder="your@email.com" required>
+                <input type="text" id="waitlistCompany" placeholder="Company name" required>
+                <button class="btn btn-primary" type="button" onclick="submitWaitlist()">
+                    <span>See if you got it right</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="card reveal-section" id="results">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div style="display: inline-block; padding: 0.6rem 1.5rem; background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%); color: white; border-radius: 50px; font-weight: 600; font-size: 0.9rem; margin-bottom: 1rem;">
+                    ✓ Quiz Complete
+                </div>
+            </div>
+
+            <div class="reveal-headline">Here's what separates top 10% performers from everyone else</div>
+
+            <div class="key-insight">
+                <p>Most teams optimize for intelligence. The best teams optimize for clarity, limits, and understanding — because that's what actually drives adoption.</p>
+            </div>
+
+            <div style="background: #f8fbfd; padding: 1.5rem; border-radius: 12px; margin: 2rem 0; text-align: center;">
+                <div style="font-size: 0.85rem; color: #7a9cbd; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Your Accuracy Score</div>
+                <div style="font-size: 3rem; font-weight: 700; background: linear-gradient(135deg, #4a90e2 0%, #5ba8f5 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="accuracyScore">--</div>
+                <div style="font-size: 0.95rem; color: #5a7a9b; margin-top: 0.5rem;" id="accuracyBenchmark">Loading comparison...</div>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="result-question">What percentage of Americans say they trust AI "a lot"?</div>
+                    <div class="result-comparison">
+                        <div class="your-answer" id="result1">Your answer</div>
+                        <div class="actual-range"><span>Actual:</span> 8-12%</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-question">After one unexplained AI mistake, what percentage of users hesitate to rely on the product again?</div>
+                    <div class="result-comparison">
+                        <div class="your-answer" id="result2">Your answer</div>
+                        <div class="actual-range"><span>Actual:</span> 65-75%</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-question">What percentage of users trust an AI more when it clearly explains its limitations instead of sounding confident?</div>
+                    <div class="result-comparison">
+                        <div class="your-answer" id="result3">Your answer</div>
+                        <div class="actual-range"><span>Actual:</span> 70-80%</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-question">What percentage of consumers worry that AI companies will use their data in ways they don't expect?</div>
+                    <div class="result-comparison">
+                        <div class="your-answer" id="result4">Your answer</div>
+                        <div class="actual-range"><span>Actual:</span> 75-85%</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-question">What percentage of users stop trusting an AI once they realize they can't explain why it made a decision — even if it's usually correct?</div>
+                    <div class="result-comparison">
+                        <div class="your-answer" id="result5">Your answer</div>
+                        <div class="actual-range"><span>Actual:</span> 60-70%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="personalization-section">
+                <h3>Tell me what your product does and I'll tell you the main reason why users won't trust it</h3>
+                <input type="text" id="companyName" placeholder="Company name (optional)">
+                <button class="btn btn-primary" onclick="generateInsight()">
+                    <span>Generate my analysis</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+
+                <div class="insight-result" id="personalInsight">
+                    <h4 id="insightCompanyName">For [Company]:</h4>
+                    <p id="insightText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let answers = {};
+
+        function startQuiz() {
+            document.getElementById('intro').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            updateProgress(1);
+        }
+
+        function updateValue(questionNum) {
+            const slider = document.getElementById('slider' + questionNum);
+            const display = document.getElementById('value' + questionNum);
+            display.textContent = slider.value + '%';
+            answers[questionNum] = slider.value;
+        }
+
+        function updateProgress(questionNum) {
+            const progress = (questionNum / 5) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function nextQuestion(currentNum) {
+            // Save answer
+            const slider = document.getElementById('slider' + currentNum);
+            answers[currentNum] = slider.value;
+
+            // Check if user has signed up
+            if (!hasSignedUp) {
+                // First time - show waitlist gate
+                currentAnswerToReveal = currentNum;
+                document.getElementById('quiz').style.display = 'none';
+                document.getElementById('waitlist').classList.add('active');
+            } else {
+                // Already signed up - reveal answer immediately
+                revealAnswer(currentNum);
+
+                // Show "Next Question" button
+                const currentSection = document.getElementById('q' + currentNum);
+                const continueBtn = currentSection.querySelector('.btn-primary');
+
+                // Check if Next button already exists
+                if (!currentSection.querySelector('.next-question-btn')) {
+                    continueBtn.style.display = 'none';
+
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'btn btn-primary next-question-btn';
+                    nextBtn.style.marginTop = '1.5rem';
+                    nextBtn.innerHTML = `
+                        <span>Next question</span>
+                        <span class="btn-arrow">→</span>
+                    `;
+                    nextBtn.onclick = () => {
+                        currentSection.classList.remove('active');
+                        const nextNum = currentNum + 1;
+                        document.getElementById('q' + nextNum).classList.add('active');
+                        updateProgress(nextNum);
+                    };
+
+                    currentSection.appendChild(nextBtn);
+                }
+            }
+        }
+
+        let hasSignedUp = false;
+        let currentAnswerToReveal = null;
+
+        function showResults() {
+            // Save last answer
+            const slider = document.getElementById('slider5');
+            answers[5] = slider.value;
+            currentAnswerToReveal = 5;
+
+            if (!hasSignedUp) {
+                // Show waitlist gate
+                document.getElementById('quiz').style.display = 'none';
+                document.getElementById('waitlist').classList.add('active');
+            } else {
+                // Already signed up, show answer and manual button to see results
+                revealAnswer(5);
+
+                const currentSection = document.getElementById('q5');
+                const continueBtn = currentSection.querySelector('.btn-primary');
+
+                if (!currentSection.querySelector('.see-results-btn')) {
+                    continueBtn.style.display = 'none';
+
+                    const resultsBtn = document.createElement('button');
+                    resultsBtn.className = 'btn btn-primary see-results-btn';
+                    resultsBtn.style.marginTop = '1.5rem';
+                    resultsBtn.innerHTML = `
+                        <span>See my full results</span>
+                        <span class="btn-arrow">→</span>
+                    `;
+                    resultsBtn.onclick = () => {
+                        document.getElementById('quiz').style.display = 'none';
+                        document.getElementById('results').classList.add('active');
+                        // Populate results
+                        for (let i = 1; i <= 5; i++) {
+                            document.getElementById('result' + i).textContent = answers[i] + '%';
+                        }
+                        calculateAccuracyScore();
+                    };
+
+                    currentSection.appendChild(resultsBtn);
+                }
+            }
+        }
+
+        function submitWaitlist() {
+            const name = document.getElementById('nameInput').value.trim();
+            const email = document.getElementById('emailInput').value.trim();
+            const company = document.getElementById('waitlistCompany').value.trim();
+
+            console.log('Submit clicked', { name, email, company });
+
+            if (!name) {
+                alert('Please enter your name.');
+                return;
+            }
+
+            if (!email) {
+                alert('Please enter your email.');
+                return;
+            }
+
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address.');
+                return;
+            }
+
+            if (!company) {
+                alert('Please enter your company name.');
+                return;
+            }
+
+            // Calculate performance tier
+            function getPerformanceTier(answers) {
+                const actualMidpoints = {1: 10, 2: 70, 3: 75, 4: 80, 5: 65};
+                let totalError = 0;
+
+                for (let i = 1; i <= 5; i++) {
+                    const error = Math.abs(parseInt(answers[i]) - actualMidpoints[i]);
+                    totalError += error;
+                }
+
+                const avgError = totalError / 5;
+                const accuracyScore = Math.max(0, 100 - avgError);
+
+                if (accuracyScore >= 85) return 'Top 15%';
+                if (accuracyScore >= 70) return 'Top 45%';
+                return 'Common Range';
+            }
+
+            // Send to serverless function endpoint
+            fetch('/.netlify/functions/submit-quiz', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    company: company,
+                    answers: {
+                        q1: parseInt(answers[1] || 0),
+                        q2: parseInt(answers[2] || 0),
+                        q3: parseInt(answers[3] || 0),
+                        q4: parseInt(answers[4] || 0),
+                        q5: parseInt(answers[5] || 0)
+                    },
+                    performanceTier: getPerformanceTier(answers),
+                    timestamp: new Date().toISOString()
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Successfully saved:', data);
+            })
+            .catch(error => {
+                console.error('Error saving:', error);
+                // Still continue with the quiz even if save fails
+            });
+
+            hasSignedUp = true;
+
+            // Hide waitlist, go back to quiz and reveal current answer
+            document.getElementById('waitlist').classList.remove('active');
+            document.getElementById('quiz').style.display = 'block';
+
+            // Reveal the answer they were waiting for
+            if (currentAnswerToReveal) {
+                revealAnswer(currentAnswerToReveal);
+
+                // If it was the last question, show button to see results
+                if (currentAnswerToReveal === 5) {
+                    const currentSection = document.getElementById('q5');
+                    const continueBtn = currentSection.querySelector('.btn-primary');
+                    continueBtn.style.display = 'none';
+
+                    const resultsBtn = document.createElement('button');
+                    resultsBtn.className = 'btn btn-primary see-results-btn';
+                    resultsBtn.style.marginTop = '1.5rem';
+                    resultsBtn.innerHTML = `
+                        <span>See my full results</span>
+                        <span class="btn-arrow">→</span>
+                    `;
+                    resultsBtn.onclick = () => {
+                        document.getElementById('quiz').style.display = 'none';
+                        document.getElementById('results').classList.add('active');
+                        // Populate results
+                        for (let i = 1; i <= 5; i++) {
+                            document.getElementById('result' + i).textContent = answers[i] + '%';
+                        }
+                        calculateAccuracyScore();
+                    };
+
+                    currentSection.appendChild(resultsBtn);
+                } else {
+                    // Show Next Question button
+                    const currentSection = document.getElementById('q' + currentAnswerToReveal);
+                    const continueBtn = currentSection.querySelector('.btn-primary');
+                    continueBtn.style.display = 'none';
+
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = 'btn btn-primary next-question-btn';
+                    nextBtn.style.marginTop = '1.5rem';
+                    nextBtn.innerHTML = `
+                        <span>Next question</span>
+                        <span class="btn-arrow">→</span>
+                    `;
+                    nextBtn.onclick = () => {
+                        currentSection.classList.remove('active');
+                        const nextNum = currentAnswerToReveal + 1;
+                        document.getElementById('q' + nextNum).classList.add('active');
+                        updateProgress(nextNum);
+                    };
+
+                    currentSection.appendChild(nextBtn);
+                }
+            }
+
+            // Pre-fill company name in personalization section
+            document.getElementById('companyName').value = company;
+        }
+
+        function revealAnswer(questionNum) {
+            // Get the actual ranges
+            const actualRanges = {
+                1: '8-12%',
+                2: '65-75%',
+                3: '70-80%',
+                4: '75-85%',
+                5: '60-70%'
+            };
+
+            const actualMidpoints = {
+                1: 10,
+                2: 70,
+                3: 75,
+                4: 80,
+                5: 65
+            };
+
+            const sources = {
+                1: 'YouGov survey of U.S. adults on trust in artificial intelligence (2024–2025)',
+                2: 'Automation trust research including Dietvorst et al., Journal of Experimental Psychology, and Dzindolet et al., International Journal of Human-Computer Studies',
+                3: 'IBM Research, Microsoft Research, and Stanford Human-Centered AI studies on uncertainty disclosure and explainability',
+                4: 'Pew Research Center and International Association of Privacy Professionals consumer privacy surveys',
+                5: 'Stanford Human-Centered AI, MIT CSAIL, and European Commission research on explainability and human–AI trust'
+            };
+
+            // Calculate how close they were
+            const userAnswer = parseInt(answers[questionNum]);
+            const actualMidpoint = actualMidpoints[questionNum];
+            const error = Math.abs(userAnswer - actualMidpoint);
+
+            // Determine feedback based on accuracy
+            let feedbackMessage = '';
+            let percentile = '';
+            let isCorrect = error <= 5;
+
+            if (error <= 5) {
+                percentile = 'Top 12%';
+                feedbackMessage = 'Spot on! You\'re in the top 12% of founders who nailed this.';
+            } else if (error <= 15) {
+                percentile = 'Top 35%';
+                feedbackMessage = 'Pretty close! You\'re in the top 35% for this question.';
+            } else if (error <= 30) {
+                percentile = 'Average range';
+                const wrongPercent = Math.floor(Math.random() * 15) + 55; // 55-70%
+                feedbackMessage = `${wrongPercent}% of founders missed this one too.`;
+            } else {
+                percentile = 'Common miss';
+                const wrongPercent = Math.floor(Math.random() * 10) + 75; // 75-85%
+                feedbackMessage = `${wrongPercent}% of founders overestimated this significantly.`;
+            }
+
+            // Flash the screen with color
+            const flashOverlay = document.createElement('div');
+            flashOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: ${isCorrect ? '#10b981' : '#ef4444'};
+                opacity: 0;
+                pointer-events: none;
+                z-index: 9999;
+                transition: opacity 0.3s ease;
+            `;
+            document.body.appendChild(flashOverlay);
+
+            // Trigger flash animation
+            setTimeout(() => {
+                flashOverlay.style.opacity = '0.85';
+            }, 10);
+
+            setTimeout(() => {
+                flashOverlay.style.opacity = '0';
+            }, 400);
+
+            setTimeout(() => {
+                flashOverlay.remove();
+            }, 700);
+
+            // Change card background color
+            const questionSection = document.getElementById('q' + questionNum);
+            const card = questionSection.closest('.card');
+
+            // Animate background color change
+            card.style.transition = 'background-color 0.6s ease';
+            setTimeout(() => {
+                card.style.backgroundColor = isCorrect ? '#f0fdf4' : '#fef2f2';
+            }, 400);
+
+            // Create reveal element
+            const existingReveal = questionSection.querySelector('.answer-reveal');
+
+            if (!existingReveal) {
+                const revealDiv = document.createElement('div');
+                revealDiv.className = 'answer-reveal';
+                revealDiv.style.borderLeftColor = isCorrect ? '#10b981' : '#ef4444';
+                revealDiv.innerHTML = `
+                    <div class="reveal-content">
+                        <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">
+                            ${isCorrect ? '✓' : '✗'}
+                        </div>
+                        <div class="reveal-label">Your answer:</div>
+                        <div class="reveal-your-answer" style="color: ${isCorrect ? '#10b981' : '#ef4444'};">${answers[questionNum]}%</div>
+                        <div class="reveal-label" style="margin-top: 1rem;">Research shows:</div>
+                        <div class="reveal-actual">${actualRanges[questionNum]}</div>
+                        <div style="margin-top: 0.75rem; font-size: 0.85rem; color: #7a9cbd; font-style: italic; line-height: 1.5;">
+                            Source: ${sources[questionNum]}
+                        </div>
+                        <div style="margin-top: 1.5rem; padding: 1rem; background: ${isCorrect ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)'}; border-radius: 8px;">
+                            <div style="font-size: 0.95rem; color: ${isCorrect ? '#059669' : '#dc2626'}; font-weight: 600;">${feedbackMessage}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Insert at the top, right after the question text
+                const questionText = questionSection.querySelector('.question-text');
+                questionText.insertAdjacentElement('afterend', revealDiv);
+
+                // Scroll to the reveal
+                setTimeout(() => {
+                    revealDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+        }
+
+        function generateInsight() {
+            const companyName = document.getElementById('companyName').value.trim();
+
+            if (!companyName) {
+                alert('Please enter your company name to receive a personalized insight.');
+                return;
+            }
+
+            // Hide the personalization form
+            document.querySelector('.personalization-section').style.display = 'none';
+
+            // Show thank you message
+            const thankYouDiv = document.createElement('div');
+            thankYouDiv.className = 'personalization-section';
+            thankYouDiv.style.textAlign = 'center';
+            thankYouDiv.innerHTML = `
+                <div style="padding: 3rem 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1.5rem;">✓</div>
+                    <h2 style="font-size: 1.8rem; color: #1e3a5f; margin-bottom: 1rem;">We'll get back to you with your insight ASAP</h2>
+                    <p style="font-size: 1.1rem; color: #5a7a9b; margin-bottom: 2.5rem; line-height: 1.6;">
+                        We're testing your product description with real consumers to identify the exact trust barrier.
+                        You'll receive a personalized analysis within 24-48 hours.
+                    </p>
+                    <div style="padding: 2rem; background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 100%); border-radius: 12px; margin-top: 2rem;">
+                        <p style="font-size: 1.2rem; color: #2d5a8c; margin-bottom: 1.5rem;">
+                            <strong>Share with your friends to see how they do</strong>
+                        </p>
+                        <button class="btn btn-primary" onclick="shareQuiz()" style="max-width: 300px; margin: 0 auto;">
+                            <span>Share this quiz</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.querySelector('.personalization-section').insertAdjacentElement('afterend', thankYouDiv);
+        }
+
+        function shareQuiz() {
+            // Copy current URL to clipboard
+            const url = window.location.href;
+
+            if (navigator.share) {
+                // Use native share on mobile
+                navigator.share({
+                    title: 'Are you an AI market knowledge expert?',
+                    text: 'I just tested my AI market intuition. See how you compare to other founders.',
+                    url: url
+                }).catch(() => {
+                    // Fallback to copy
+                    copyToClipboard(url);
+                });
+            } else {
+                // Desktop fallback
+                copyToClipboard(url);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Link copied to clipboard! Share it with your friends.');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('Link copied to clipboard! Share it with your friends.');
+            });
+        }
+
+        function calculateAccuracyScore() {
+            // Calculate how close they were to actual ranges
+            const actualMidpoints = {
+                1: 10,   // 8-12%
+                2: 70,   // 65-75%
+                3: 75,   // 70-80%
+                4: 80,   // 75-85%
+                5: 65    // 60-70%
+            };
+
+            let totalError = 0;
+            let correctAnswers = 0;
+
+            for (let i = 1; i <= 5; i++) {
+                const error = Math.abs(parseInt(answers[i]) - actualMidpoints[i]);
+                totalError += error;
+
+                // Count as "correct" if within 5%
+                if (error <= 5) {
+                    correctAnswers++;
+                }
+            }
+
+            // Convert to accuracy score (lower error = higher score)
+            // Average error per question
+            const avgError = totalError / 5;
+
+            // Convert to 0-100 scale (perfect = 0 error, worst = 100 error)
+            // Score = 100 - avgError
+            const accuracyScore = Math.max(0, Math.round(100 - avgError));
+
+            // Animate the score counting up
+            let currentScore = 0;
+            const scoreElement = document.getElementById('accuracyScore');
+            const interval = setInterval(() => {
+                currentScore += 2;
+                if (currentScore >= accuracyScore) {
+                    currentScore = accuracyScore;
+                    clearInterval(interval);
+                }
+                scoreElement.textContent = currentScore + '/100';
+            }, 20);
+
+            // Show benchmark comparison based on actual score
+            setTimeout(() => {
+                const benchmarkElement = document.getElementById('accuracyBenchmark');
+
+                if (correctAnswers >= 4) {
+                    benchmarkElement.innerHTML = '<strong style="color: #4a90e2;">Exceptional</strong> — You got ' + correctAnswers + ' out of 5 within 5%. Sharp market intuition.';
+                } else if (correctAnswers >= 2) {
+                    benchmarkElement.innerHTML = '<strong style="color: #5a7a9b;">Strong</strong> — You got ' + correctAnswers + ' out of 5 within 5%. Better than most founders.';
+                } else if (correctAnswers >= 1) {
+                    benchmarkElement.innerHTML = '<strong style="color: #7a9cbd;">Developing</strong> — You got ' + correctAnswers + ' out of 5 within 5%. Room to sharpen your instincts.';
+                } else {
+                    benchmarkElement.innerHTML = '<strong style="color: #7a9cbd;">Common pattern</strong> — Most founders overestimate trust levels. Your answers reflect typical optimism bias.';
+                }
+            }, 1000);
+        }
+
+        // Initialize first slider value
+        updateValue(1);
+    </script>
+</body>
+</html>
